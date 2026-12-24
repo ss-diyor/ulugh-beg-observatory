@@ -4,7 +4,9 @@ An interactive 3D reconstruction of the Ulugh Beg Observatory in Samarkand, buil
 
 ## Open it
 
-Download `ulugh-beg-observatory.html` and double-click it. It is one self-contained file and works offline. It needs a browser with WebGL 2.
+**[Open it in your browser](https://ss-diyor.github.io/ulugh-beg-observatory/)**
+
+To use it offline, download `ulugh-beg-observatory.html` and double-click it. It is one self-contained file. Either way you need a browser with WebGL 2.
 
 ## What it does
 
