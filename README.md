@@ -12,6 +12,7 @@ Download `ulugh-beg-observatory.html` and double-click it. It is one self-contai
 - **Cutaway (C):** removes the building and hill west of the meridian to show the arc, 11 m underground
 - **Solar meridian (S):** follows the noon sunbeam along the arc for any day of the year
 - **Labels (L):** callouts for the main parts
+- **Measure the sky (O):** an observing game. Lay a ring on the noon sunspot at each solstice, read the scale, and work out the latitude of Samarkand and the tilt of the Earth, then compare with Ulugh Beg's values
 
 Drag to orbit, scroll or pinch to zoom, right-drag or use two fingers to pan.
 

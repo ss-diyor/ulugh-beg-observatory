@@ -51,16 +51,16 @@ function trench(b) {
   const e = arcPoint(ARC.phi1), eo = arcPoint(ARC.phi1, .7); b.box('marble', -rail, rail, eo.y - .5, e.y, e.z - .35, e.z);
 }
 
-function graduations(M) {
+function graduations() {
   const G = new THREE.Group(); G.name = 'graduations';
   const { gap, rail, R } = ARC, d = new THREE.Object3D(), major = [], minor = [];
   for (let m = 0; m <= (ARC.altMax - ARC.altMin) * 6; m++) (m % 6 ? minor : major).push(90 - ARC.altMin - m / 6);
-  const inst = (list, w, t) => {
-    const I = new THREE.InstancedMesh(new THREE.BoxGeometry(w, .012, t), M.bronze, list.length * 2); let i = 0;
+  const ink = new THREE.MeshBasicMaterial({ color: '#54300f' }), inst = (list, w, t) => { // unlit, so the fine lines stay crisp
+    const I = new THREE.InstancedMesh(new THREE.BoxGeometry(w, .012, t), ink, list.length * 2); let i = 0;
     for (const phi of list) for (const s of [1, -1]) { const p = arcPoint(phi, -.003); d.position.set(s * (gap + w / 2), p.y, p.z); d.rotation.set(rad(phi), 0, 0); d.updateMatrix(); I.setMatrixAt(i++, d.matrix); }
-    I.receiveShadow = true; G.add(I);
+    G.add(I);
   };
-  inst(major, rail - gap, .03); inst(minor, .1, .012);
+  inst(major, rail - gap, .03); inst(minor.filter(p => Math.round(p * 6) % 3), .15, .012); inst(minor.filter(p => Math.round(p * 6) % 3 === 0), .22, .016); // 10 and 30 minutes
   for (const [alt, ch] of Object.entries(ABJAD)) { // abjad numerals cut in the western rail
     const phi = 90 - alt - .28, p = arcPoint(phi, -.012), tx = textTexture(ch, '#3a2c1c', '700 100px "Noto Naskh Arabic","Traditional Arabic","Times New Roman",serif'), h = .26;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(h * tx.userData.aspect, h), new THREE.MeshBasicMaterial({ map: tx, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }));
@@ -90,6 +90,8 @@ function aperture(M) { // pierced bronze plate at the exact centre of the arc
   const s = new THREE.Shape(); s.moveTo(-.45, -.45); s.lineTo(.45, -.45); s.lineTo(.45, .45); s.lineTo(-.45, .45); s.closePath(); const h = new THREE.Path(); h.absarc(0, 0, .125, 0, Math.PI * 2, true); s.holes.push(h);
   const plate = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: .05, bevelEnabled: false, curveSegments: 20 }), M.bronze); plate.position.z = -.025; plate.castShadow = true;
   const tilt = new THREE.Group(); tilt.add(plate); tilt.rotation.x = -rad(90 - LAT); G.add(tilt); // faces the noon sun at the equinox
+  // The screen around the plate: it only casts shadow, so the sole light on the scale is the sunspot itself.
+  const screen = new THREE.Mesh(new THREE.BoxGeometry(1.3, .4, 2), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); screen.position.set(0, -.57, 0); screen.castShadow = true; G.add(screen);
   const bar = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 2.2, 10).rotateZ(Math.PI / 2), M.bronze); bar.position.y = -.5; G.add(bar);
   return G;
 }
@@ -103,15 +105,21 @@ export class SolarMeridian {
       vertexShader: 'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
       fragmentShader: 'varying vec3 p;uniform float a;void main(){float f=(1.-smoothstep(22.,54.,abs(p.z)))*(1.-smoothstep(30.,58.,p.y));gl_FragColor=vec4(1.,.8,.36,a*f);\n#include <colorspace_fragment>\n}' }));
     plane.renderOrder = 3; this.plane = plane;
+    const disc = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), q = g.createRadialGradient(128, 128, 0, 128, 128, 128); stops.forEach(([p, a]) => q.addColorStop(p, `rgba(255,255,255,${a})`)); g.fillStyle = q; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); };
     const glow = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, toneMapped: false });
     const cyl = (r0, r1, m) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, 1, 20, 1, true).translate(0, .5, 0), m); c.renderOrder = 4; return c; };
     this.sky = cyl(.13, .13, glow('#fff0b8', .75)); this.core = cyl(.055, .055, glow('#ffffff', .95));
     this.beam = cyl(.13, .3, glow('#ffd76a', .5)); this.beamCore = cyl(.045, .05, glow('#fff8dc', .95));
     this.spot = new THREE.Mesh(new THREE.CircleGeometry(.3, 40), glow('#fff3b0', .95)); this.halo = new THREE.Mesh(new THREE.CircleGeometry(.62, 40), glow('#ffcf5a', .35));
+    this.spot.material.map = disc([[0, 1], [.8, .92], [.95, .5], [1, 0]]); this.halo.material.map = disc([[0, 1], [.45, .8], [1, 0]]);
     this.group.add(plane, this.sky, this.core, this.beam, this.beamCore, this.halo, this.spot);
-    const mk = (alt) => { const p = arcPoint(90 - alt), g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, ARC.cy, ARC.cz), new THREE.Vector3(0, p.y, p.z)]); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: '#ffe7a6', transparent: true, opacity: .65 })); this.group.add(l); };
+    const mk = (alt) => { const p = arcPoint(90 - alt), g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, ARC.cy, ARC.cz), new THREE.Vector3(0, p.y, p.z)]); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: '#ffe7a6', transparent: true, opacity: .65 })); this.group.add(l); this.rays.push(l); }; this.rays = [];
     [90 - LAT + OBLIQUITY, 90 - LAT, 90 - LAT - OBLIQUITY].forEach(mk);
     this.light = new THREE.PointLight('#ffd27a', 0, 14, 1.6); this.group.add(this.light);
+  }
+  observe(on) { // fade the shaft so it does not hide the scale during the game
+    this.watching = on; this.beam.material.opacity = on ? .1 : .5; this.beamCore.material.opacity = on ? .16 : .95; this.spot.material.opacity = on ? .8 : .95;
+    this.plane.visible = !on; for (const r of this.rays) r.visible = !on; this.light.intensity = on ? 5 : 26;
   }
   setDay(day) {
     const alt = noonAltitude(day), a = rad(alt), C = new THREE.Vector3(0, ARC.cy, ARC.cz), dir = new THREE.Vector3(0, Math.sin(a), Math.cos(a)), up = new THREE.Vector3(0, 1, 0), P = arcPoint(90 - alt);
@@ -120,7 +128,7 @@ export class SolarMeridian {
     for (const m of [this.beam, this.beamCore]) { m.position.copy(C); m.quaternion.copy(qi); m.scale.set(1, ARC.R, 1); }
     this.spot.position.copy(C).addScaledVector(dir, -ARC.R + .03); this.halo.position.copy(C).addScaledVector(dir, -ARC.R + .02);
     for (const m of [this.spot, this.halo]) m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
-    this.light.position.set(0, P.y, P.z).addScaledVector(dir, 1.6); this.light.intensity = 26;
+    this.light.position.set(0, P.y, P.z).addScaledVector(dir, 1.6); this.light.intensity = this.watching ? 5 : 26;
     this.direction = dir; return alt;
   }
 }
@@ -129,6 +137,6 @@ export function createSextant(M) {
   const G = new THREE.Group(); G.name = 'sextant';
   const b = new Builder(M); trench(b); G.add(b.build('arc'));
   const scale = sectionScale(); scale.visible = false;
-  G.add(graduations(M), scale, aperture(M));
+  G.add(graduations(), scale, aperture(M));
   return { group: G, scale };
 }

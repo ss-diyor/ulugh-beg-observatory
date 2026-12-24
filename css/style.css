@@ -8,7 +8,9 @@ body{background:#b9b39f;color:var(--cream);font:400 16px/1.5 "Alegreya Sans","Se
 #gl:active{cursor:grabbing}
 header{position:absolute;top:0;left:0;pointer-events:none;background:var(--glaze);padding:14px 20px 13px;border-radius:0 0 12px 0}
 h1{margin:0;font:600 clamp(22px,2.6vw,32px)/1.05 "Reem Kufi","Segoe UI",sans-serif}
-header p{margin:4px 0 0;font-size:16px;color:var(--turq)}
+header div{display:flex;align-items:center;gap:16px;margin-top:4px}
+#observe{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:8px;background:var(--turq);color:var(--deep);font-weight:500;white-space:nowrap}#observe:hover{background:var(--cream)}
+header p{margin:0;font-size:16px;color:var(--turq)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 :focus-visible{outline:3px solid var(--turq);outline-offset:2px}
 #dock{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;background:var(--glaze);border-radius:10px;padding:4px;max-width:calc(100% - 20px)}
@@ -29,6 +31,19 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #day{width:100%;height:32px;margin:2px 0 0;accent-color:var(--turq);cursor:pointer}
 details{border-top:1px solid #35558c;margin-top:6px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}summary::before{content:"+";width:20px;color:var(--turq);font-size:20px}details[open] summary::before{content:"\2212"}
 details p{margin:0 0 10px;font-size:15px;line-height:1.45}
+#game{position:absolute;right:16px;bottom:16px;width:min(380px,calc(100% - 20px));max-height:calc(100% - 32px);overflow:auto;background:var(--glaze);border-radius:12px;padding:18px 20px 14px}
+#game h2{margin:0 0 6px;font:600 25px/1.15 "Reem Kufi","Segoe UI",sans-serif;outline:0}
+#game p{margin:0 0 10px;font-size:17px;line-height:1.4}#game .note{font-size:15px;color:#c9d6ea}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.row.end{justify-content:flex-end;gap:4px}
+.main{min-height:46px;padding:0 18px;border-radius:8px;background:var(--turq);color:var(--deep);font-weight:500}.main:hover{background:var(--cream)}
+.quiet{min-height:44px;padding:0 12px;border-radius:8px;color:var(--turq);font-weight:500}.quiet:hover{background:#224680}
+.dm{display:flex;align-items:center;gap:4px;font-size:22px}.dm b{font-weight:400}
+.dm input{width:58px;height:46px;border:1px solid #7f97c2;border-radius:8px;background:var(--deep);color:var(--cream);font:500 20px "Alegreya Sans","Segoe UI",sans-serif;text-align:center;appearance:textfield}.dm input::-webkit-inner-spin-button{appearance:none}.dm input:disabled{opacity:.75}
+.nudge{display:flex;gap:4px}.nudge button{width:44px;height:46px;border-radius:8px;background:#224680;color:var(--cream);font-size:15px}.nudge button:hover{background:#2f5a9d}
+#g-say{min-height:2.8em;margin:10px 0 0!important;font-size:16px!important;color:#ffd99a}#g-say.good{color:var(--turq)}
+#game dl{display:flex;gap:10px;margin:4px 0 12px}#game dl div{flex:1;background:var(--deep);border-radius:8px;padding:7px 12px}#game dt{font-size:15px}#game dd{margin:0;font:600 22px/1.2 "Reem Kufi","Segoe UI",sans-serif}
+#game table{width:100%;border-collapse:collapse;margin:4px 0 12px;font-size:16px;font-variant-numeric:tabular-nums}#game th,#game td{padding:7px 4px;text-align:right;font-weight:400;border-bottom:1px solid #35558c;white-space:nowrap}#game tr>:first-child{text-align:left}#game .you>*{color:var(--turq);font-weight:500;font-size:18px}
+.observing #dock,.observing #drawer,.observing #observe{display:none}.observing #gl{cursor:default}
 #pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pin{position:absolute;left:0;top:0;max-width:230px;pointer-events:auto;background:var(--glaze);border-radius:7px;padding:5px 11px 6px;text-align:left;line-height:1.25;white-space:nowrap}
 .pin::before{content:"";position:absolute;inset:-7px 0}
@@ -40,5 +55,5 @@ details p{margin:0 0 10px;font-size:15px;line-height:1.45}
 #load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--glaze);text-align:center;padding:24px}
 #load i{display:block;width:220px;height:4px;background:#35558c}#bar{display:block;height:100%;width:0;background:var(--turq)}
 #load p{margin:0;font-size:18px;max-width:36ch}#load.err i{display:none}
-@media(max-width:600px){header{padding:10px 14px}#dock{width:calc(100% - 16px);justify-content:space-between}#views{flex:1;justify-content:space-between}#dock button{padding:0 7px;font-size:15px}#more{min-width:56px;margin-left:0}#drawer{right:8px;width:calc(100% - 16px);bottom:78px;max-height:43%}.pin b{font-size:14px}}
+@media(max-width:600px){#game{right:8px;bottom:8px;width:calc(100% - 16px);max-height:62%;padding:14px 16px 8px}#game h2{font-size:22px}#game p{font-size:16px;margin-bottom:8px}.row{gap:8px}.nudge button{width:42px}.dm input{width:48px}.main{padding:0 14px}header{padding:10px 14px}#dock{width:calc(100% - 16px);justify-content:space-between}#views{flex:1;justify-content:space-between}#dock button{padding:0 7px;font-size:15px}#more{min-width:56px;margin-left:0}#drawer{right:8px;width:calc(100% - 16px);bottom:78px;max-height:43%}.pin b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

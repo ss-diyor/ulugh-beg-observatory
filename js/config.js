@@ -1,6 +1,6 @@
 // Dimensions in metres. Axes: +x east, +y up, +z south. Origin: drum centre at courtyard level.
-export const LAT = 39.67;            // Samarkand, degrees north
-export const OBLIQUITY = 23.51;      // early 15th century
+export const LAT = 39.6747;           // Samarkand, degrees north
+export const OBLIQUITY = 23.5136;     // early 15th century
 
 export const ARC = {
   R: 40.2,                           // 1 degree = 70.2 cm on the scale

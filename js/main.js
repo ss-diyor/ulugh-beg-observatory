@@ -9,6 +9,8 @@ import { CameraRig, VIEWS } from './cameras.js';
 import { Pins } from './pins.js';
 import { createHud } from './hud.js';
 import { disposeTree } from './builder.js';
+import { ObservingTools } from './ring.js';
+import { createGame } from './game.js';
 import { CUT, lerp } from './config.js';
 
 const $ = id => document.getElementById(id), fail = m => { $('load').hidden = false; $('load').classList.add('err'); $('loadmsg').textContent = m; };
@@ -27,8 +29,8 @@ async function start() {
   const M = await createMaterials(p => { $('bar').style.width = p * 80 + '%'; });
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, .5, 5000), sky = createSky();
   scene.fog = new THREE.Fog(HAZE, 260, 2300);
-  const sextant = createSextant(M), site = createSite(M), solar = new SolarMeridian();
-  scene.add(sky, createBuilding(M), sextant.group, site.group, solar.group);
+  const sextant = createSextant(M), site = createSite(M), solar = new SolarMeridian(), tools = new ObservingTools(M);
+  scene.add(sky, createBuilding(M), sextant.group, site.group, solar.group, tools.group);
 
   // daylight
   const SUN = { day: new THREE.Vector3(.8, .58, .14).normalize(), cut: new THREE.Vector3(-.66, .62, .46).normalize() };
@@ -41,7 +43,7 @@ async function start() {
 
   const state = { view: 'exterior', cut: false, solar: false, pins: true, day: 92 };
   const rig = new CameraRig(camera, renderer.domElement, () => calm.matches), pins = new Pins($('pins'), document.querySelector('header'), v => { app.setView(v); if (v === 'top') app.setSolar(true); });
-  let cutT = 0, dirty = 2, w = 1, h = 1, shadows = true, cap = 2; const room = { at: [1, 0], goal: [1, 0] };
+  let cutT = 0, dirty = 2, w = 1, h = 1, shadows = true, cap = 2; const room = { at: [1, 0, 0], goal: [1, 0, 0] };
   const want = () => state.solar ? solar.direction : state.cut ? SUN.cut : SUN.day, poke = () => { dirty = 2; };
   const app = window.observatory = {
     state, renderer, rig,
@@ -50,16 +52,18 @@ async function start() {
     setSolar(on) { state.solar = on; solar.group.visible = on; this.sync(); },
     setPins(on) { state.pins = on; pins.show(on); this.sync(); },
     setDay(d) { state.day = d; solar.setDay(d); shadows = true; this.sync(); },
-    layout(now) { // keep the picture clear of the open drawer: above it on phones, beside it on mid-width windows
-      const d = $('drawer'), open = !d.hidden, phone = w <= 600;
-      room.goal = !open || w > 1250 ? [1, 0] : phone ? [1, d.offsetHeight / 2] : [w / (w - d.offsetWidth * .85), 0];
+    layout(now) { // keep the picture clear of the open panel: above it on phones, beside it on wider windows
+      const d = !$('game').hidden ? $('game') : $('drawer'), pw = d.offsetWidth;
+      room.goal = d.hidden ? [1, 0, 0] : w <= 600 ? [1, 0, d.offsetHeight / 2] : app.reading ? [1, pw / 2, 0] : w > 1250 ? [1, 0, 0] : [w / (w - pw * .85), 0, 0];
       if (now || calm.matches) { room.at = [...room.goal]; app.applyRoom(); } poke();
     },
-    applyRoom() { const [k, y] = room.at; if (k === 1 && !y) camera.clearViewOffset(); else camera.setViewOffset(w, h, 0, y - (k - 1) * h / 2, w * k, h * k); },
+    applyRoom() { const [k, x, y] = room.at; if (k === 1 && !x && !y) camera.clearViewOffset(); else camera.setViewOffset(w, h, x, y - (k - 1) * h / 2, w * k, h * k); },
     sync() { hud.sync(state); poke(); },
     dispose() { renderer.setAnimationLoop(null); rig.controls.dispose(); ro.disconnect(); disposeTree(scene); scene.environment?.dispose(); sun.shadow.dispose(); renderer.dispose(); }
   };
   const hud = createHud(app); rig.onleave = () => { state.view = null; pins.close(); app.sync(); };
+
+  const game = app.game = createGame(app, { rig, solar, tools, canvas: renderer.domElement, calm: () => calm.matches, poke });
 
   function applyCut(k) {
     const y = k <= 0 ? CUT.closed : lerp(34, CUT.floor, k); cutPlanes[1].constant = y; site.pit.set(y); rig.cutOpen = k; sextant.scale.visible = k > .97;
@@ -76,7 +80,7 @@ async function start() {
 
   const clock = { last: 0, slow: 0 };
   function frame(now) {
-    const raw = (now - clock.last) / 1000, dt = Math.min(.05, raw); clock.last = now; let busy = rig.update(dt);
+    const raw = (now - clock.last) / 1000, dt = Math.min(.05, raw); clock.last = now; let busy = game.tick(dt); busy = rig.update(dt) || busy;
     if (room.at.some((v, i) => v !== room.goal[i])) { const q = 1 - Math.exp(-dt * 9); room.at = room.at.map((v, i) => Math.abs(v - room.goal[i]) < (i ? .5 : .002) ? room.goal[i] : lerp(v, room.goal[i], q)); app.applyRoom(); busy = true; }
     const goal = state.cut ? 1 : 0;
     if (cutT !== goal) { cutT = calm.matches ? goal : goal > cutT ? Math.min(1, cutT + dt / 1.6) : Math.max(0, cutT - dt / 1.2); applyCut(cutT * cutT * (3 - 2 * cutT)); busy = true; }

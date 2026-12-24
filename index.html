@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ulugh Beg Observatory</title>
-<meta name="claude:search" content="Interactive 3D model of the Ulugh Beg Observatory in Samarkand, built in the 1420s. Orbit a brick and tile drum on a terraced hill, cut it open to see the giant underground meridian arc (Fakhri sextant), and follow the noon sunbeam through the year. Sunlit steppe scene with cobalt controls, preset cameras and labels. Also: architectural reconstruction, astronomy history explainer, Three.js.">
+<meta name="claude:search" content="Interactive 3D model of the Ulugh Beg Observatory in Samarkand, built in the 1420s. Orbit a brick and tile drum on a terraced hill, cut it open to see the giant underground meridian arc (Fakhri sextant), follow the noon sunbeam through the year, or play an observing game that measures latitude and the Earth's tilt. Sunlit steppe scene with cobalt controls, preset cameras and labels. Also: architectural reconstruction, astronomy history explainer, Three.js.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Reem+Kufi:wght@600&display=swap">
@@ -14,7 +14,8 @@
 <main id="stage">
   <canvas id="gl" tabindex="0" aria-label="3D model of the observatory. Drag to orbit, scroll or pinch to zoom, right-drag to pan."></canvas>
   <div id="pins"></div>
-  <header><h1>Ulugh Beg Observatory</h1><p>Samarkand, 1420s</p></header>
+  <header><h1>Ulugh Beg Observatory</h1><div><p>Samarkand, 1420s</p><button type="button" id="observe">Measure the sky</button></div></header>
+  <section id="game" aria-label="Observing game" hidden></section>
   <aside id="drawer" aria-label="Layers" hidden>
     <label class="sw" for="t-cut">Cutaway<input type="checkbox" id="t-cut" role="switch"></label>
     <label class="sw" for="t-sun">Solar meridian<input type="checkbox" id="t-sun" role="switch"></label>
@@ -29,7 +30,7 @@
       <p>From written and archaeological studies: three brick storeys, about 46 m across and 30 to 33 m high. One study gives 48 m and 45 m.</p>
       <p>Reconstructed here: façade pattern, portal and its eastern position, galleries, courtyard and roof instruments. Scholars still debate whether the arc was a sextant or a quadrant.</p>
     </details>
-    <details><summary>Controls</summary><p>Drag to orbit, scroll or pinch to zoom, right-drag or two fingers to pan. Keys: 1 to 4 for views, C cutaway, S solar meridian, L labels.</p></details>
+    <details><summary>Controls</summary><p>Drag to orbit, scroll or pinch to zoom, right-drag or two fingers to pan. Keys: 1 to 4 for views, C cutaway, S solar meridian, L labels, O observing game.</p></details>
   </aside>
   <nav id="dock" aria-label="Camera views"><div id="views"></div><button type="button" id="more" aria-expanded="false" aria-controls="drawer">Layers</button></nav>
   <div id="load" role="status"><p id="loadmsg">Building the observatory</p><i><b id="bar"></b></i></div>
