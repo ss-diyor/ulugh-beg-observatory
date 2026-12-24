@@ -1,0 +1,44 @@
+:root{color-scheme:dark;--glaze:#14305c;--deep:#0d2142;--cream:#f6ecd6;--turq:#5fd0cf;--clay:#c98a5b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#b9b39f;color:var(--cream);font:400 16px/1.5 "Alegreya Sans","Segoe UI",sans-serif;overflow:hidden}
+#stage{position:relative;height:100%;overflow:hidden}
+#gl{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+#gl:active{cursor:grabbing}
+header{position:absolute;top:0;left:0;pointer-events:none;background:var(--glaze);padding:14px 20px 13px;border-radius:0 0 12px 0}
+h1{margin:0;font:600 clamp(22px,2.6vw,32px)/1.05 "Reem Kufi","Segoe UI",sans-serif}
+header p{margin:4px 0 0;font-size:16px;color:var(--turq)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+#dock{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;background:var(--glaze);border-radius:10px;padding:4px;max-width:calc(100% - 20px)}
+#views{display:flex}
+#dock button{min-height:44px;padding:0 15px;border-radius:7px;white-space:nowrap;font-weight:500}
+#dock button:hover{background:#224680}
+#views [aria-pressed=true]{background:var(--cream)!important;color:var(--deep)}
+#more{margin-left:4px;color:var(--turq);min-width:74px}
+#drawer{position:absolute;right:16px;bottom:84px;width:min(330px,calc(100% - 20px));max-height:calc(100% - 180px);overflow:auto;background:var(--glaze);border-radius:12px;padding:8px 18px 16px}
+#drawer label.sw{display:flex;align-items:center;justify-content:space-between;min-height:46px;font-size:17px;font-weight:500;cursor:pointer}
+.sw input{appearance:none;width:46px;height:26px;margin:0;border-radius:13px;background:#4a6291;position:relative;cursor:pointer;flex:none}
+.sw input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--cream);transition:transform .18s}
+.sw input:checked{background:#1f9a9c}.sw input:checked::after{transform:translateX(20px)}
+#sunbox{background:var(--deep);border-radius:9px;padding:10px 14px 12px;margin:2px 0 8px}
+#sunbox div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#alt{font:600 26px/1.1 "Reem Kufi","Segoe UI",sans-serif;color:var(--turq);font-variant-numeric:tabular-nums}
+#sunbox label{display:block;font-size:15px}
+#day{width:100%;height:32px;margin:2px 0 0;accent-color:var(--turq);cursor:pointer}
+details{border-top:1px solid #35558c;margin-top:6px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}summary::before{content:"+";width:20px;color:var(--turq);font-size:20px}details[open] summary::before{content:"\2212"}
+details p{margin:0 0 10px;font-size:15px;line-height:1.45}
+#pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;max-width:230px;pointer-events:auto;background:var(--glaze);border-radius:7px;padding:5px 11px 6px;text-align:left;line-height:1.25;white-space:nowrap}
+.pin::before{content:"";position:absolute;inset:-7px 0}
+.pin b{font-weight:500;font-size:15px}.pin span{display:none;white-space:normal;font-size:14px;margin-top:3px;width:206px}
+.pin.open span{display:block}.pin:hover{background:#224680}
+.leader{position:absolute;left:0;top:0;width:2px;margin-left:-1px;background:var(--glaze)}
+.leader::after{content:"";position:absolute;left:-3px;bottom:-4px;width:8px;height:8px;border-radius:50%;background:var(--cream);border:2px solid var(--glaze)}
+.off{visibility:hidden}
+#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--glaze);text-align:center;padding:24px}
+#load i{display:block;width:220px;height:4px;background:#35558c}#bar{display:block;height:100%;width:0;background:var(--turq)}
+#load p{margin:0;font-size:18px;max-width:36ch}#load.err i{display:none}
+@media(max-width:600px){header{padding:10px 14px}#dock{width:calc(100% - 16px);justify-content:space-between}#views{flex:1;justify-content:space-between}#dock button{padding:0 7px;font-size:15px}#more{min-width:56px;margin-left:0}#drawer{right:8px;width:calc(100% - 16px);bottom:78px;max-height:43%}.pin b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

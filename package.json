@@ -1,0 +1,16 @@
+{
+  "name": "ulugh-beg-observatory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive 3D reconstruction of the Ulugh Beg Observatory, Samarkand, 1420s",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/alegreya-sans": "5.3.1",
+    "@fontsource/reem-kufi": "5.3.1",
+    "esbuild": "0.28.2",
+    "three": "0.186.1"
+  }
+}
